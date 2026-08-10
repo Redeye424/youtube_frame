@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+    {% block title %}
+        math homework
+    {% endblock %}
+</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: #212121;
+        color: white;
+        font-family: Arial, sans-serif;
+    }
+
+    .url-container {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 40px;
+    }
+
+    .url-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 90%;
+        max-width: 700px;
+    }
+
+    #urlInput {
+        flex: 1;
+        height: 50px;
+        padding: 0 20px;
+
+        border: 2px solid #444;
+        border-radius: 25px;
+
+        background-color: #303030;
+        color: white;
+
+        font-size: 16px;
+        outline: none;
+
+        transition: 0.2s;
+    }
+
+    #urlInput::placeholder {
+        color: #aaa;
+    }
+
+    #urlInput:focus {
+        border-color: #1e90ff;
+        box-shadow: 0 0 10px rgba(30, 144, 255, 0.35);
+    }
+
+    .button {
+        height: 50px;
+        padding: 0 25px;
+
+        border: none;
+        border-radius: 25px;
+
+        background-color: #1e90ff;
+        color: white;
+
+        font-size: 16px;
+        font-weight: bold;
+
+        cursor: pointer;
+
+        transition: 0.2s;
+    }
+
+    .button:hover {
+        background-color: #187bcd;
+        transform: scale(1.05);
+    }
+
+    .button:active {
+        transform: scale(0.97);
+    }
+
+    #websiteFrame {
+        width: 90%;
+        height: 600px;
+        margin-top: 30px;
+
+        border: none;
+        border-radius: 15px;
+        background-color: white;
+    }
+
+    /* Make the URL bar stack on phones */
+    @media (max-width: 600px) {
+        .url-container {
+            padding-top: 25px;
+        }
+
+        .url-bar {
+            width: 92%;
+            flex-direction: column;
+        }
+
+        #urlInput {
+            width: 100%;
+            flex: none;
+        }
+
+        .button {
+            width: 100%;
+        }
+
+        #websiteFrame {
+            width: 92%;
+            height: 500px;
+            margin-top: 20px;
+        }
+    }
+</style>
+<div class="url-container">
+<div class="url-bar">
+
+    <input
+        type="text"
+        id="urlInput"
+        placeholder="Enter a YouTube URL"
+        onkeydown="if(event.key === 'Enter') loadWebsite()"
+    >
+
+    <button class="button" onclick="loadWebsite()">
+        Go
+    </button>
+
+</div>
+
+<iframe
+    id="websiteFrame"
+    width="100%"
+    height="600"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+</iframe>
+</div>
+<script>
+function loadWebsite() {
+    const input = document.getElementById("urlInput").value.trim();
+
+    if (!input) {
+        return;
+    }
+
+    try {
+        const url = new URL(input);
+        let videoId = null;
+
+        // Normal YouTube video
+        if (url.hostname.includes("youtube.com") && url.pathname === "/watch") {
+            videoId = url.searchParams.get("v");
+        }
+
+        // YouTube Short
+        else if (
+            url.hostname.includes("youtube.com") &&
+            url.pathname.startsWith("/shorts/")
+        ) {
+            videoId = url.pathname.split("/shorts/")[1].split("/")[0];
+        }
+
+        // YouTube youtu.be link
+        else if (url.hostname === "youtu.be") {
+            videoId = url.pathname.substring(1).split("/")[0];
+        }
+
+        if (!videoId) {
+            alert("Please enter a valid YouTube video or Shorts URL.");
+            return;
+        }
+
+        document.getElementById("websiteFrame").src =
+            "https://www.youtube.com/embed/" + encodeURIComponent(videoId);
+
+    } catch (error) {
+        console.error(error);
+        alert("Please enter a valid URL.");
+    }
+}
+</script>
